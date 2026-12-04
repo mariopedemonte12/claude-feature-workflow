@@ -28,30 +28,27 @@ class ReuseRuleSource(unittest.TestCase):
     def setUp(self):
         self.text = flat(section(SKILL, REUSE_SECTION))
 
-    def test_d001a_point_follow_up_resumes_at_or_below_the_cap(self):
+    def test_d001a_point_follow_up_resumes(self):
         self.assertIn("A point follow-up is at most 3 findings or defects in files already in the agent's context", self.text)
-        self.assertIn("a point follow-up at or below its model's cap", self.text)
+        self.assertIn("in practice, a point follow-up, or other returning work", self.text)
 
     def test_d001a_relay_triggers(self):
-        for trigger in ("its last reported subagent_tokens is above its model's cap",
-                        "the task is a fix round larger than a point follow-up, or touches files the agent did not have in its context",
-                        "the task is not a point follow-up and the usage is from 100k up to the cap",
+        for trigger in ("the task is a fix round larger than a point follow-up, or touches files the agent did not have in its context",
                         "a different model was decided for the task",
                         "the agent cannot be resumed"):
             with self.subTest(trigger=trigger):
                 self.assertIn(trigger, self.text)
 
-    def test_caps_are_kept_and_the_band_is_a_hypothesis(self):
-        self.assertIn("The cap is 200k for sonnet and opus and 400k for haiku", self.text)
-        self.assertIn("The 100k band is a hypothesis", self.text)
+    def test_there_is_no_token_cap_and_no_usage_band(self):
+        self.assertNotRegex(self.text, r"(?i)\b(?:100|200|400)k\b|model's cap|\bband\b")
+        self.assertIn("An agent's token usage never decides this, and no model has a token cap", self.text)
 
     def test_fr17_share_of_the_window_is_not_used(self):
         self.assertNotIn("60%", self.text)
         self.assertNotIn("close to the window limit", self.text)
 
-    def test_fr15_ac14_model_and_usage_are_recorded_and_no_record_resumes(self):
+    def test_fr15_ac14_model_and_usage_are_recorded(self):
         self.assertIn("each resumable agent's ID, its model and its last reported subagent_tokens", self.text)
-        self.assertIn("An agent with no recorded subagent_tokens is resumed, and its usage is recorded from its next notification", self.text)
         agents = flat(paragraph((FEATURE / "templates" / "state.md").read_text(encoding="utf-8"), "| Agents |"))
         self.assertIn("agent ID, model and last reported subagent_tokens", agents)
 
@@ -179,6 +176,7 @@ class Restatements(SkillsCopy):
                  "Over 120k tokens, relay the agent.",
                  "Replace the agent when it is past 150k.",
                  "The 100k band is a guess.",
+                 "Token usage never decides a relay.",
                  "A band of 100k is a guess.",
                  "A point follow-up means up to three findings.",
                  "Send at most 3 defects to an agent that has them in context.",

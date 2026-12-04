@@ -103,7 +103,7 @@ How features are grouped is the programmer's choice too: several features under 
 
 As orchestrator, role files (`roles/*.md`) and the guides of the phases you delegate are for subagents: point them to the files (`protocols/skills.md` §Loading, step 3); you do not need to read them yourself. `scripts/quality_gate.py` is run by the Implementer and the Critic. As executor, you read them yourself when the step needs them. Do not preload everything at startup.
 
-Claude Code compacts the orchestrator session at the threshold the programmer sets (`autoCompactWindow` in `settings.json`, or the env var `CLAUDE_CODE_AUTO_COMPACT_WINDOW`; one value for the whole session). **Recommend 150k:** after a compaction the base context was about 57k, so 100k leaves about 40k of work and compacts every 10 to 15 calls, and each compaction reads the whole context and loses detail. 100k remains an option for whoever wants it, at that risk: the only measurement with a 100k window aborted the session (`docs/cost-estimates.md`). `state.md` holds what is needed to resume. **Compaction at stops:** at a stop (after `state.md` is written at a gate, a pending question or the end of a turn), when the session's context is above the threshold, tell the programmer in one line that `/compact` is a good moment, because `state.md` is complete and nothing is mid-task; you cannot run it. The automatic threshold remains the fallback. What the summary keeps and the state a hook puts back afterwards: `protocols/compaction.md`. If the conversation was compacted and you lost details of this workflow, re-read this `SKILL.md`, the project memory, the workflow file(s) in use, `protocols/multi-feature.md` if several features are in progress, and the `state.md` of the features you are acting on.
+Claude Code compacts a session as its context approaches the auto-compact window the programmer sets (`autoCompactWindow` in `settings.json`, or the env var `CLAUDE_CODE_AUTO_COMPACT_WINDOW`; it applies to the whole session, and a subagent definition can lower it for that subagent with its `autoCompactWindow` field, at 100000 or more, per the documentation). **The window is not the trigger:** part of it is reserved as a buffer (`/context` showed 33k at a window of 150k), and automatic compactions started at about 115k to 129k, in main sessions and in subagents. **Recommend a window of 300k** for the programmer's own sessions. The workflow's agents set their own: `feature-deep` 300k and `feature-implementer` 200k (`agents/`, §4). Built-in agent types set no limit of their own. In headless main sessions at 200k, compactions started at about 168k to 175k; at 300k it would be about 267k (estimate: not run). Why: in one controlled task, 200k cost the least and no compaction (400k) cost more but was faster; 300k is the programmer's choice of price against time and was not measured (small sample). A window needs a model whose context is at least that large (it is capped at the model's context), and every call on a larger context costs more; each compaction loses detail, and code read again is written to the cache again. The measurements and their limits: `docs/cost-estimates.md` §Compaction in recorded sessions and §Compaction window experiment. `state.md` holds what is needed to resume. **Compaction at stops:** suggest it only when all of these hold: you are at a stop (after `state.md` is written at a gate, a pending question or the end of a turn), the session's context is above 150k, and substantial work remains (about 20 or more model calls, an estimate). Then tell the programmer in one line that `/compact` is a good moment, because `state.md` is complete and nothing is mid-task; you cannot run it. When the work is finished or nearly finished, do not suggest it: the compaction would cost more than the remaining calls save. The automatic compaction remains the fallback. What the summary keeps and the state a hook puts back afterwards: `protocols/compaction.md`. If the conversation was compacted and you lost details of this workflow, re-read this `SKILL.md`, the project memory, the workflow file(s) in use, `protocols/multi-feature.md` if several features are in progress, and the `state.md` of the features you are acting on.
 
 ## 4. Roles, agent types and models
 
@@ -112,15 +112,17 @@ You handle everything that needs dialogue with the programmer: workflow selectio
 | Role | Agent type (`subagent_type`) | Standard `model` | Role file |
 | --- | --- | --- | --- |
 | Repository Analyst | `Explore` (read-only) | `haiku` | `roles/repository-analyst.md` |
-| Specification Writer | `general-purpose` | `opus` | `roles/spec-writer.md` |
-| Architecture & Planning | `Plan` (read-only) | `opus` | `roles/planner.md` |
-| Test Designer | `general-purpose` (writes only `testing-plan.md`) | `sonnet` | `roles/test-designer.md` |
-| Implementation | `general-purpose` | `sonnet` | `roles/implementer.md` |
-| Testing | `general-purpose` | `sonnet` | `roles/tester.md` |
-| Clean Code Critic | `general-purpose` | `opus` | `roles/reviewer.md` |
-| Finding Verifier | `general-purpose` | `sonnet` | `roles/verifier.md` |
-| Specialists (security, UI/UX, database, network, performance, observability, and the programmer's, repository's or modules' own) | `general-purpose` | `sonnet` in advisory phases, `opus` in `audit` | `specialists/*.md` and the skill folders (`protocols/skills.md`) |
-| Phase runner (phased mode only) | `general-purpose` | `sonnet` | `protocols/phase-runners.md` §The phase runner |
+| Specification Writer | `feature-deep` | `opus` | `roles/spec-writer.md` |
+| Architecture & Planning | `feature-deep` (read-only by its role file) | `opus` | `roles/planner.md` |
+| Test Designer | `feature-implementer` (writes only `testing-plan.md`) | `sonnet` | `roles/test-designer.md` |
+| Implementation | `feature-implementer` | `sonnet` | `roles/implementer.md` |
+| Testing | `feature-implementer` | `sonnet` | `roles/tester.md` |
+| Clean Code Critic | `feature-deep` | `opus` | `roles/reviewer.md` |
+| Finding Verifier | `feature-implementer` | `sonnet` | `roles/verifier.md` |
+| Specialists (security, UI/UX, database, network, performance, observability, and the programmer's, repository's or modules' own) | `feature-implementer` in advisory phases, `feature-deep` in `audit` | `sonnet` in advisory phases, `opus` in `audit` | `specialists/*.md` and the skill folders (`protocols/skills.md`) |
+| Phase runner (phased mode only) | `feature-implementer` | `sonnet` | `protocols/phase-runners.md` §The phase runner |
+
+`feature-deep` and `feature-implementer` are agent definitions shipped with this workflow (`agents/`); they differ in their compaction window (§3). If the session lists one only with a plugin prefix, use that name. If it lists neither, use `general-purpose` and tell the programmer in one line that the agent's limit does not apply.
 
 ### Model selection per delegation
 
@@ -162,20 +164,18 @@ Typical deviations (illustrative, not exhaustive):
 
 **Headless launches.** Every subagent runs in the background (`run_in_background: true` where the Agent tool offers it), so its tool calls and output never fill the programmer's screen. You are notified when it finishes. Do not paste, stream or summarize an agent's work as it happens: show the programmer one line when an agent starts or finishes (`[slug] Tester: done, 42/45 cases pass`), and the full content only at gates. Never wait with `sleep`.
 
-**Reusing agents.** This paragraph and the two after it are the one source of when an agent is resumed and when a new agent of the same role replaces it (a **relay**). Record, at every stop, each resumable agent's ID, its model and its last reported `subagent_tokens` (from its latest completion notification) in the feature's `state.md` (§Workflow state, *Agents*), so a fresh session can apply this rule. An agent with no recorded `subagent_tokens` is resumed, and its usage is recorded from its next notification: the missing value counts as below every usage threshold of item 2 below, never as a reason for a relay, and the cases of item 2 that do not depend on usage still apply. Critics, verifiers and specialist auditors are **never** resumed: every round needs a clean context (`protocols/review-cycle.md`).
+**Reusing agents.** This paragraph and the one after it are the one source of when an agent is resumed and when a new agent of the same role replaces it (a **relay**). Record, at every stop, each resumable agent's ID, its model and its last reported `subagent_tokens` (from its latest completion notification) in the feature's `state.md` (§Workflow state, *Agents*), so a fresh session can apply this rule. Critics, verifiers and specialist auditors are **never** resumed: every round needs a clean context (`protocols/review-cycle.md`).
 
 When work returns to a role that already ran for this feature, classify the next task. A **point follow-up** is at most 3 findings or defects in files already in the agent's context, the Tester re-running the tests those fixes touch, or an agent's answer to its own question (`protocols/agent-questions.md`). Other returning work: a spec change going back to the Specification Writer or the Test Designer and, in EVO, an intent change going back to the Test Designer and the next increment (a decision or statement that cases depend on returns to the Test Designer at once, before the Tester's next run: `roles/test-designer.md` §Decisions that cases depend on). Then:
-1. **Resume the same agent** with `SendMessage`, carrying only the new task and its IDs, when none of the cases of item 2 holds: in practice, a point follow-up at or below its model's cap, or other returning work in files already in its context while its usage is under 100k. It keeps its context, so it does not re-read the plan, the code or its own earlier work.
+1. **Resume the same agent** with `SendMessage`, carrying only the new task and its IDs, when none of the cases of item 2 holds: in practice, a point follow-up, or other returning work in files already in its context. It keeps its context, so it does not re-read the plan, the code or its own earlier work.
 2. **Replace it with a relay** (`protocols/context-handoff.md` §Relay) when any of these holds:
-   - its last reported `subagent_tokens` is above its model's cap;
    - the task is a fix round larger than a point follow-up, or touches files the agent did not have in its context;
-   - the task is not a point follow-up and the usage is from 100k up to the cap;
    - a different model was decided for the task;
    - the agent cannot be resumed (a new session, the agent no longer exists, an error).
 
    Log the replacement and its reason in `delegations.md`. The new agent's brief includes the earlier agent's last report.
 
-**Token caps.** The cap is **200k** for `sonnet` and `opus` and **400k** for `haiku` (Claude Code's auto-compact setting is one per session, so per-model caps are this rule, not a setting). The 100k band is a **hypothesis** from one measured run: resumes at 79k–90k for point fixes were cheap, and no break-even between resuming and relaying was measured. Tune it when a run measures one.
+An agent's token usage never decides this, and no model has a token cap: the automatic compaction limits an agent's context (§3).
 
 **Launching subagents into the feature worktree.**
 - **Every role** (except the early analyst, below) is launched **without** `isolation` and works in the feature worktree through absolute paths: `cd <worktree> && …` in each shell command (the working directory does not persist between a subagent's commands), `git -C <worktree> …`, and absolute paths for file tools. No role calls `EnterWorktree`: Claude Code refuses to switch an isolated agent into another worktree, and a non-isolated switch could move your session.
@@ -200,6 +200,8 @@ Return to the orchestrator in that protocol's format: the STATUS line, a summary
 **Handoff to a new agent.** When you plan the next delegation and `protocols/context-handoff.md` §Who writes it calls for a handoff, the Task line of the outgoing agent's brief says so: `The incoming <Role> is new: write handoff.md (<transition>).` Without that line the agent writes no handoff. A new agent of a role that already ran for this feature takes over through a relay instead (§Reusing agents).
 
 **Critic, Verifier and specialist `audit` briefs are clean:** omit line 2 (the handoff) and the questions line (they report ambiguity as findings) and give no summary of the feature or its implementation. The critic's brief adds the programmer's own words from `intent.md`, verbatim: `Original request: <…>`, `Consolidated intent (confirmed, version n): <…>` and `Statements since: <S-n, each verbatim>`. Nothing else about intent: never an unconfirmed proposal, the history or the specification, so the critic can check the reach of the intent (`roles/reviewer.md`). The Task line gives only the base commit, the round number, from round 2 the commit of the previous round (its diff is the scope), and, for the verifier, the critic report path. Scope and Output as usual.
+
+**Keeping file reads.** Every brief of an agent that reads project code ends with this line, so that a compaction of the agent has it in view: `If your context is compacted, the summary must keep your file reads: each path with its line ranges, the code you are changing or depend on, verbatim, and what you learned from it.`
 
 A brief for a fix round, and any Implementer brief, says: `Follow <skill dir>/roles/implementer.md §Rules touched and verification.`
 

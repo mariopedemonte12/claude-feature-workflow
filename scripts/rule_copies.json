@@ -236,7 +236,7 @@
     },
     {
       "id": "AR-1",
-      "summary": "When an agent is resumed and when a relay replaces it: the per-model token caps, the 100k band, what a point follow-up is, and the usage thresholds read from subagent_tokens. Naming the cap (names) next to a pointer to SKILL.md §4 Reusing agents, in the same paragraph, cell or list item and within 60 characters, is not a copy; a number or a threshold is always a copy outside the source.",
+      "summary": "When an agent is resumed and when a relay replaces it: the absence of a per-model token cap and of any usage threshold, and what a point follow-up is. Naming the cap (names) next to a pointer to SKILL.md §4 Reusing agents, in the same paragraph, cell or list item and within 60 characters, is not a copy; a number or a threshold is always a copy outside the source.",
       "source": {
         "file": "skills/feature/SKILL.md",
         "section": "4. Roles, agent types and models"
@@ -248,6 +248,7 @@
         "\\b(?:from|over|above|under|below|past) (?P<value>\\d+) ?k(?: tokens)?\\b[^.;]{0,40}\\b(?:resum|relay|replac|cap|band|follow-up)",
         "\\b(?:resum|relay|replac)\\w*\\b[^.;]{0,60}\\b(?:from|over|above|under|below|past) (?P<value>\\d+) ?k\\b",
         "\\b(?P<value>\\d+) ?k band\\b",
+        "\\b(?:token usage never decides|no model has a token cap)\\b",
         "\\bband (?:of |from )?(?P<value>\\d+) ?k\\b",
         "\\bpoint follow-ups?\\b[^.;]{0,40}\\b(?:up to|at most|no more than) (?P<value>\\d+|one|two|three|four|five|six|seven|eight|nine|ten) (?:findings|defects)\\b",
         "\\b(?:up to|at most|no more than) (?P<value>\\d+|one|two|three|four|five|six|seven|eight|nine|ten) (?:findings|defects)\\b[^.;]{0,60}\\b(?:context|resum|follow-up)",
@@ -499,7 +500,7 @@
         "section": "4. Roles, agent types and models"
       },
       "fingerprints": [
-        "`?\\b(?:general-purpose|Explore)\\b`? ?· ?(?:opus|sonnet|haiku)\\b",
+        "`?\\b(?:general-purpose|Explore|feature-deep|feature-implementer)\\b`? ?· ?(?:opus|sonnet|haiku)\\b",
         "`?\\bPlan\\b`? ?· ?(?:opus|sonnet|haiku)\\b",
         "\\((?:sonnet|opus|haiku) (?:if|for) (?:mechanical|risky|re-runs|hard state|large|short|one mechanical)",
         "\\bhaiku if mechanical\\b",
@@ -507,7 +508,7 @@
       ],
       "names": [],
       "searches": [
-        "grep -rniE '(general-purpose|Explore|Plan)[` ]*· ?(opus|sonnet|haiku)|haiku if|opus if' <paths>: read each hit that gives a role's standard model or a deviation"
+        "grep -rniE '(general-purpose|Explore|Plan|feature-deep|feature-implementer)[` ]*· ?(opus|sonnet|haiku)|haiku if|opus if' <paths>: read each hit that gives a role's standard model or a deviation"
       ]
     },
     {
