@@ -128,10 +128,10 @@ class ColdCache(Containing):
         self.assert_all_in(self.text, ("the task is not a point follow-up and the agent's cache is cold",
                                        "idle for more than 5 minutes", "usage is 60k or more",
                                        "were written at the end of its latest task",
-                                       "a point follow-up at or below its model's cap"))
+                                       "No model has a token cap"))
 
     def test_c12_the_resume_list_agrees_with_the_cold_threshold(self):
-        self.assertIn("while its usage is under 100k and the cold-cache case of item 2 does not apply", self.text)
+        self.assertIn("while the cold-cache case of item 2 does not apply", self.text)
 
     def test_c13_unknown_usage_idle_time_or_older_notes_do_not_apply_it(self):
         self.assertIn("When the usage or the idle time is unknown, or the notes are older than that task, "

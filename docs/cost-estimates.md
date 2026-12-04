@@ -56,6 +56,37 @@ The real commit changes 478 lines in 27 files.
 - **Changes made from this run:** the specification is now the current reading of the intent, not a closed contract. It quotes the request, maps the reach of its broad statements and records later discoveries (`skills/feature/knowledge/edge-cases.md` §Before code). Gates frame scope against the request (`decisions.md` rule 9), and the critic receives the request verbatim and checks the intent's reach. The registry's location (local or versioned) is now asked at bootstrap.
 - **Limits:** one feature, n=1, a simulated programmer. A human would likely have approved the `RedirectView` fix, giving `/feature` 48/48 at 16× the cost.
 
+## Compaction in recorded sessions (measured)
+
+Token counts from local transcripts of this repository's and its experiments' sessions (one machine, 2026-11-25 to 27, mostly Sonnet 5.5), all with `autoCompactWindow` at 150000 as read on 2026-11-27. The settings file was last changed on 2026-11-25; the value each past run used was not recorded.
+
+- **Trigger:** 32 automatic compactions started at 115k to 129k tokens, in main sessions and subagents. `/context` in one of these sessions, on 2026-11-27, showed a 33k autocompact buffer at a 150k window, which puts the trigger near 117k. No buffer figure was found in the documentation pages read (some only in part), and whether it stays at 33k at other windows is unverified.
+- **First call after a compaction:** 52k to 94k in this repository's interactive main sessions, 31k to 61k in the experiments' main sessions, 30k to 40k in subagents. These ranges come from the first 34 compactions scanned, manual ones included.
+- **What came back:** recorded `postTokens` went from 13k to 43k, and summaries from about 10k to 26k characters, so no fixed size was observed. Claude Code's context-window documentation (read 2026-11-27) states no target size. It says up to five recently modified files that were read are read again, files over 5,000 tokens come back only as a path, and invoked skills are re-injected up to 5,000 tokens each and 25,000 in total.
+
+**Did it pay off? (estimate).** For the 13 transcripts that had compactions (34), compared with never compacting: cache reads at 0.05× input, a 5k-token summary assumed, 1-hour writes at 2× and 5-minute writes at 1.25×. Net saving about 7.8M input-equivalent tokens overall (6.9M with a 10k summary). 4 of the 13 ended with a net loss; the largest was a 47-call session with 6 compactions (about 0.38M). One of the 4 was still running. Not counted: the extra calls that read files again (this favors compaction), quality loss, and sessions without compactions. No other window size was run or modeled.
+
+**Code after a compaction (measured).**
+- **Code retained (baseline).** 44 compactions in 16 transcripts (37 in main sessions, 7 in subagents) that had read at least 4,000 characters of code since the previous compaction. Share of those code lines (20 characters or more, matched verbatim) still in context afterwards: median 3%, pooled 13%, range 0 to 96%. By source, pooled: preserved messages 11%, re-attached files 2%, summary 1%. Lines read again before the next compaction: pooled 16%; lines that were lost and then read again: pooled 6%. Limits: paraphrase in the summary is not counted; shell reads are detected by a heuristic; changed lines do not match, and not all code read before was still needed. Which compaction instructions each run had was not checked, and none is known to have had the current file-read rule.
+- **Files returned to after a compaction (measured, same 44 compactions; median 15.5 model calls afterwards).** The line figures above understate returns to files: the median compaction viewed again 36% of the code files viewed before it (50% counting searches, diffs and scripts that name them). Of the code viewed after a compaction, 25% (pooled) was lines already seen before it. Both could come from reading other parts of the same files or from moving on to new work; the transcripts were not checked to tell these apart. Edits made by shell scripts could not be counted. **Neither measurement shows whether the preserved context was enough to keep working correctly:** errors and quality were not measured, and these sessions ran before the file-read instruction existed.
+
+## Compaction window experiment (measured, 2026-12)
+
+One synthetic task, headless main sessions (Sonnet 5.5, medium effort, only Read, Edit and Write): add a function to 32 generated modules, one module at a time, then a router and a table of facts from all of them. About 360k to 430k tokens are written to the cache or sent uncached per run. Runs cut by the usage limit are left out. Means per run:
+
+| Window | Runs | Compactions | Cost, USD | At 5-minute write price | Cache read | Written + uncached input | Output | Seconds |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 100k | 5 | 5 to 6 | 2.41 | 1.82 | 2.3M | 432k | 53k | 336 |
+| 200k | 6 | 1 to 2 | 2.36 | 1.80 | 4.9M | 389k | 36k | 240 |
+| 400k | 2 | 0 | 2.63 | 2.09 | 9.1M | 360k | 28k | 185 |
+
+- **Cost is the CLI's list price** (1-hour cache writes). The 5-minute column is recalculated, not run.
+- **No compaction was not cheaper.** It was the fastest. The number of model calls varied from 37 to 69 and drives cache reads: with about 67 calls, 400k cost 2.90 against 2.41 to 2.43 at 200k (one run at 400k); with about 40 calls, 2.36 against 2.12 to 2.17.
+- **100k and 200k cost about the same** (2% apart, inside the spread between runs); 100k was slower.
+- **Quality did not separate them:** all runs added the function correctly to all 32 modules; two of 13 missed 1 and 4 of 256 facts (one at 100k, one at 200k). No module was read again after a compaction.
+- **File-read rule:** runs with and without it showed no clear difference (2 to 3 runs each at 100k and 200k; 400k only with it).
+- **Limits:** one artificial task, a forced method that grows the context steadily, few runs, main sessions and not subagents. It does not cover long interactive sessions or work that returns to earlier code.
+
 ## Model
 
 - **Direct.**

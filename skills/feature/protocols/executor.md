@@ -56,7 +56,7 @@ Follow `workflows/sdd.md`, with these changes:
 
 ## The critic
 
-Launch one subagent in the background (`run_in_background: true` where the Agent tool offers it), `general-purpose`, model `opus`, with this brief and nothing else. Tell the programmer in one line that it started, and wait for its notification. Specialist auditors get the same brief, with `Read and follow your specialist file: <path> (section Slot: audit)` and their own output file. Never resume any of them: every round and every increment is a new agent.
+Launch one subagent in the background (`run_in_background: true` where the Agent tool offers it), `feature-deep` (`SKILL.md` §4), model `opus`, with this brief and nothing else. Tell the programmer in one line that it started, and wait for its notification. Specialist auditors get the same brief, with `Read and follow your specialist file: <path> (section Slot: audit)` and their own output file. Never resume any of them: every round and every increment is a new agent.
 
 ```
 You are the Clean Code Critic for a code change.

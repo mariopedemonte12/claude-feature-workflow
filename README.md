@@ -76,7 +76,7 @@ Measured before this version, under the earlier names: `/feature-lean` is today'
 
 - **Specialized subagents,** each driven by its own role file, with a standard model per role and a per-delegation choice of the cheapest sufficient model, with floors so architecture and review are never downgraded (`SKILL.md` §4, *Model selection per delegation*). Every delegation is logged.
 - **Agents ask you, through the orchestrator.** An agent that needs an answer only you can give stops instead of guessing; the orchestrator puts the question to you and resumes (or relays) the agent with your answer.
-- **Cost limits.** An agent is resumed, or a new agent of the same role takes over through a relay, starting from notes its predecessor wrote and the work on the branch, as [`SKILL.md`](skills/feature/SKILL.md) §4 *Reusing agents* decides. The relay is in [`protocols/context-handoff.md`](skills/feature/protocols/context-handoff.md) §Relay. The orchestrator session compacts at a threshold you set and is best run on sonnet (see Cost settings).
+- **Cost limits.** An agent is resumed, or a new agent of the same role takes over through a relay, starting from notes its predecessor wrote and the work on the branch, as [`SKILL.md`](skills/feature/SKILL.md) §4 *Reusing agents* decides. The relay is in [`protocols/context-handoff.md`](skills/feature/protocols/context-handoff.md) §Relay. The orchestrator session compacts according to a window you set and is best run on sonnet (see Cost settings).
 - **One git worktree per feature,** created with Claude Code's built-in worktree support. How it is integrated and whether the worktree is removed are your decisions.
 - **Several features in parallel,** each with its own workflow, gates, artifacts and agents. A gate in one feature does not block the others. Overlaps between features are reported early, including those with features other sessions execute.
 - **Several orchestrators, if you want them:** independent sessions that see each other's features through shared claims, or a hierarchy (`/feature hub`) whose principal is your only channel and queues every decision request by how much work it blocks.
@@ -108,11 +108,11 @@ When installed as a plugin, the commands are namespaced: `/feature-workflow:feat
 ```bash
 git clone https://github.com/mariopedemonte12/claude-feature-workflow.git
 cd claude-feature-workflow
-./install.sh              # all your projects   -> ~/.claude/skills/{feature,feature-kit}
-./install.sh --project    # current project only -> ./.claude/skills/{feature,feature-kit}
+./install.sh              # all your projects   -> ~/.claude/skills/{feature,feature-kit}, agents in ~/.claude/agents
+./install.sh --project    # current project only -> ./.claude/skills/{feature,feature-kit}, agents in ./.claude/agents
 ```
 
-**Option C: manual.** Copy `skills/feature/` and `skills/feature-kit/` side by side into `~/.claude/skills/` (or `<project>/.claude/skills/`). The kit reads from `../feature`.
+**Option C: manual.** Copy `skills/feature/` and `skills/feature-kit/` side by side into `~/.claude/skills/` (or `<project>/.claude/skills/`). The kit reads from `../feature`. Copy the files of `agents/` into the `agents/` folder next to that `skills/` folder.
 
 Then start a new Claude Code session.
 
@@ -120,14 +120,16 @@ Then start a new Claude Code session.
 
 These are your settings; the workflow never edits them.
 
+To copy the compaction setup to another computer, including each window's value, follow [`docs/setup-compaction.md`](docs/setup-compaction.md).
+
 - **Orchestrator compaction.** In `settings.json`:
 
   ```json
-  { "autoCompactWindow": 150000 }
+  { "autoCompactWindow": 300000 }
   ```
 
-  or `CLAUDE_CODE_AUTO_COMPACT_WINDOW=150000` in the environment. It applies to the whole session. 150k is recommended and 100k is possible at a risk; the reasons are in `skills/feature/SKILL.md` §3, which is their one source. Compacting is safe because each feature's `state.md` holds what is needed to resume.
-- **Compact Instructions.** Paste the block of `skills/feature/protocols/compaction.md` §Compact Instructions into your `CLAUDE.md`. Claude Code gives it to the summary, so a compaction keeps each feature's state, decisions, agent IDs and pending stops, and drops tool outputs and reports already saved. The skill cannot edit your `CLAUDE.md`.
+  or `CLAUDE_CODE_AUTO_COMPACT_WINDOW=300000` in the environment. It applies to the whole session; a window saved per model with `/autocompact` takes precedence over this key, so check `modelSettings` too. The workflow's two agents (`agents/`) set their own windows with their `autoCompactWindow` field, which needs Claude Code 2.1.296 or later according to its documentation. Whether a plugin install honors that field has not been verified. Compaction starts below this window, not at it; the reasons for the value and what was observed are in `skills/feature/SKILL.md` §3, which is their one source. Compacting is safe because each feature's `state.md` holds what is needed to resume.
+- **Compact Instructions.** Paste the block of `skills/feature/protocols/compaction.md` §Compact Instructions into your `CLAUDE.md`. Claude Code gives it to the summary, so a compaction keeps the file reads that coding work still needs and each feature's state, decisions, agent IDs and pending stops, and drops tool outputs and reports already saved. The skill cannot edit your `CLAUDE.md`.
 - **State after a compaction.** A hook re-reads the project memory's portfolio and the `state.md` of each active feature right after a compaction (`skills/feature/protocols/compaction.md` §State after a compaction). With the plugin it is already on (`hooks/hooks.json`). With `install.sh` or a manual copy, add this to `settings.json` (use the path of your install, here the user-level one):
 
   ```json
@@ -142,7 +144,6 @@ These are your settings; the workflow never edits them.
   }
   ```
 - **Orchestrator model.** Run the orchestrator session on sonnet: `/model sonnet`, or `--model sonnet` at launch. The skill says so at startup if it is not, and cannot switch it. Roles that need opus keep it (`skills/feature/SKILL.md` §4).
-- **Subagent caps.** The setting above is per session, not per model, so the workflow enforces the caps itself: `SKILL.md` §4, *Reusing agents*.
 
 ## Usage
 
@@ -177,13 +178,14 @@ A typical SDD run as orchestrator:
 
 - `disable-model-invocation: true` in the `feature-kit` frontmatter: Claude never loads that skill on its own; only you can, by typing the command. The `feature` skill does not have it: Claude can launch it when you explicitly ask for a feature (its description says never on its own initiative), at the cost of its description being always in context (~70 tokens as an upper bound per `claude plugin details`).
 - **Progressive disclosure.** On invocation, only `SKILL.md` loads. Workflows, protocols, skills and templates are read when a phase needs them; skills are indexed by their frontmatter alone.
-- **Roles are files, not global agents.** Agents defined in `~/.claude/agents/` have their descriptions injected into every session. Here, the orchestrator spawns Claude Code's built-in subagents (`Explore`, `Plan`, `general-purpose`) with a model override and points each one at its role file.
+- **Roles are files, not global agents.** Agents defined in `~/.claude/agents/` have their descriptions injected into every session. Here, the roles live in role files: the orchestrator spawns `Explore` or one of two thin agents with a model override and points each one at its role file. The two agents (`agents/`) exist to give delegated work its own compaction window; only their one-line descriptions load into every session.
 
 ## Repository layout
 
 ```
 .claude-plugin/          plugin + marketplace manifests
 install.sh               standalone installer
+agents/                  feature-deep · feature-implementer (compaction windows)
 skills/feature-kit/
 └── SKILL.md             module catalog for hand-driven work (reads from skills/feature)
 skills/feature/
@@ -238,7 +240,7 @@ The review cycle (clean critics, a refuting verifier, a bounded number of rounds
   - The orchestrator creates each worktree with `EnterWorktree` and leaves it immediately with `ExitWorktree` (keep).
   - Subagents run without isolation and work through absolute paths into their feature's worktree.
   - New worktrees branch from `origin/<default-branch>` by default. To branch from your local HEAD instead, set `"worktree": { "baseRef": "head" }` in your Claude Code settings.
-- Uses the built-in subagent types `Explore`, `Plan` and `general-purpose`, and the model aliases `haiku`, `sonnet` and `opus`.
+- Uses the built-in subagent type `Explore` (and `general-purpose` for sub-orchestrators or when the workflow's agents are missing), its own `feature-deep` and `feature-implementer`, and the model aliases `haiku`, `sonnet` and `opus`.
 - Early version. Measured only in controlled experiments with a simulated programmer (see *Evidence so far*), not in real day-to-day use. Phased mode, the orchestrator hierarchy, DIRECT as a named workflow, SDD as executor and module skills have never been run. Issues and pull requests are welcome.
 
 ## License

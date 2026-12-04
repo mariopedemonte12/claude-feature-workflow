@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Installs the /feature and /feature-kit skills as standalone Claude Code skills.
+# Installs the /feature and /feature-kit skills as standalone Claude Code skills, with their two agents.
 #   ./install.sh            -> ~/.claude/skills/{feature,feature-kit}   (all your projects)
 #   ./install.sh --project  -> ./.claude/skills/{feature,feature-kit}   (current project only)
 #   add --force to replace an existing installation
 set -euo pipefail
 
-SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/skills"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SRC="$ROOT/skills"
 DEST="$HOME/.claude/skills"
 FORCE=0
 
@@ -24,12 +25,23 @@ for skill in feature feature-kit; do
     exit 1
   fi
 done
+AGENTS="$(dirname "$DEST")/agents"
+for agent in "$ROOT"/agents/*.md; do
+  if [[ -e "$AGENTS/${agent##*/}" && $FORCE -ne 1 ]]; then
+    echo "Already exists: $AGENTS/${agent##*/} (re-run with --force to replace it)" >&2
+    exit 1
+  fi
+done
 
-mkdir -p "$DEST"
+mkdir -p "$DEST" "$AGENTS"
 for skill in feature feature-kit; do
   rm -rf "${DEST:?}/$skill"
   cp -R "$SRC/$skill" "$DEST/$skill"
   echo "Installed to $DEST/$skill"
+done
+for agent in "$ROOT"/agents/*.md; do
+  cp --remove-destination "$agent" "$AGENTS/"
+  echo "Installed to $AGENTS/${agent##*/}"
 done
 echo "Start a new Claude Code session and type: /feature <what you want to build>"
 echo "  it recommends DIRECT, SDD or EVO and asks whether it orchestrates or executes"
