@@ -3,10 +3,9 @@ import re
 import unittest
 
 import test_rule_copies as base
-from inc1_support import REPOSITORY, RULES_FILE, SkillsCopy
+from inc1_support import REPOSITORY, RULES_FILE, ParaphraseChecks, SkillsCopy
 
 FEATURE = REPOSITORY / "skills" / "feature"
-SDD = "skills/feature/workflows/sdd.md"
 EDGE_CASES = "skills/feature/knowledge/edge-cases.md"
 TEST_DESIGNER = "skills/feature/roles/test-designer.md"
 IMPLEMENTER = "skills/feature/roles/implementer.md"
@@ -159,7 +158,7 @@ class RulesRecorded(unittest.TestCase):
                 self.assertGreaterEqual(len(found), 3, found)
 
 
-class Restatements(SkillsCopy):
+class Restatements(ParaphraseChecks, SkillsCopy):
     PARAPHRASES = {
         "CS-1": ["Search for the meaning of the rule too.",
                  "Check synonyms and the places where the rule applies.",
@@ -193,26 +192,6 @@ class Restatements(SkillsCopy):
              "DC-1": "Done before the Tester's next run.",
              "TX-1": "Text checks need care.",
              "CV-1": "Run it after committing."}
-
-    def test_negative_each_fingerprint_has_a_paraphrase_it_finds(self):
-        recorded = rules()
-        for identifier, texts in self.PARAPHRASES.items():
-            patterns = recorded[identifier]["fingerprints"]
-            self.assertEqual(len(texts), len(patterns), identifier)
-            for pattern, text in zip(patterns, texts):
-                with self.subTest(rule=identifier, text=text):
-                    self.assertRegex(flat(text), re.compile(pattern, re.IGNORECASE))
-
-    def test_negative_each_paraphrase_appended_to_a_scratch_copy_is_reported(self):
-        cases = [(identifier, text) for identifier, texts in self.PARAPHRASES.items() for text in texts]
-        cases += list(self.NAMED.items())
-        for identifier, text in cases:
-            with self.subTest(rule=identifier, text=text):
-                line = self.append(SDD, text)
-                code, output, _ = self.check("skills")
-                self.edit(SDD, "\n\n" + text + "\n", "\n")
-                self.assertEqual(code, 1, output)
-                self.assertIn(f"{SDD}:{line}: {identifier} ", output)
 
     def test_named_next_to_its_pointer_is_not_a_copy(self):
         accepted = [f"Searched by concept ({CONCEPT_POINTER}).",

@@ -50,7 +50,7 @@ This workflow runs **per feature**. The steps below name roles; as orchestrator 
 
 **7. Implement.** Brief the Implementer (`roles/implementer.md`); for later increments, the same Implementer is resumed or replaced through a relay, as `SKILL.md` §4, *Reusing agents*, decides. It writes production code only, for the increment's flow and the cases planned for it. It follows the approved approach, keeps changes focused, adds no speculative functionality and records discoveries and invalidated assumptions. Every rule it touches is searched for its copies and its verification runs after committing (`roles/implementer.md` §Rules touched and verification).
 
-**8. Discoveries.** For each discovery, note its relation to the intent (`protocols/decisions.md` rule 9) and its impact: affected intent items (S-IDs, consolidated version), components, cases and tests, decisions, and the estimated consequences, with the minimum change that would satisfy the need as *one* option among the viable ones. **Only a discovery that blocks the work stops the increment** (⛔ `[gate: discoveries]` at once); every other one goes to the increment gate.
+**8. Discoveries.** For each discovery, note its relation to the intent (`protocols/decisions.md` rule 9) and its impact: affected intent items (S-IDs, consolidated version), components, cases and tests, decisions, and the estimated consequences, with the minimum change that would satisfy the need as *one* option among the viable ones. A correction offered or built for it follows §Corrections that leave the request. **Only a discovery that blocks the work stops the increment** (⛔ `[gate: discoveries]` at once); every other one goes to the increment gate.
 
 **9. Test and review.** In parallel:
 - **Tester** (`roles/tester.md`), in later increments resumed or relayed as `SKILL.md` §4, *Reusing agents*, decides: implements the increment's designed cases as tests, then explores, to find missing behavior, wrong assumptions, ambiguous rules and integration limits. End-to-end tests through the real entry point (`knowledge/e2e-testing.md`) cover the increment's user-facing flow. Each black-box technique (BVA, Fuzz, Symbolic/Concolic, Decision Table, FSM) gets a status for the increment: Applied / Not applicable + justification / Blocked + explanation.
@@ -58,7 +58,7 @@ This workflow runs **per feature**. The steps below name roles; as orchestrator 
 
 **10. ⛔ Increment gate** `[gate: increment, defects, discoveries, candidates]`. The only gate of the increment. With it off, the same message goes to the programmer as a report (in `auto`, the catch-up of `SKILL.md` §5, *Catch-up in `auto`*), the agent handles what it would have asked as `protocols/gates.md` §When a gate is off describes, and the work continues, unless a gate that is still on (e.g. `discoveries` in `key`), a hard stop (`protocols/gates.md` §Hard stops) or a decision that §When a gate is off sends to the programmer stops it. In one message:
 - **Results:** tests, E2E, technique statuses, quality gate and review, separating observed facts from interpretations; the commits made after the increment's last critic round, listed as unreviewed (`protocols/review-cycle.md` §Round cap).
-- **Findings and discoveries,** each with its relation to the intent and its impact (step 8), in the decision format. Defect fixes follow `workflows/sdd.md` §Defects, discrepancies and discoveries (as executor, with the difference of `protocols/executor.md` §EVO as executor item 4).
+- **Findings and discoveries,** each with its relation to the intent and its impact (step 8), in the decision format. Their corrections follow §Corrections that leave the request. Defect fixes follow `workflows/sdd.md` §Defects, discrepancies and discoveries (as executor, with the difference of `protocols/executor.md` §EVO as executor item 4).
 - **Hypotheses:** the proposed status of each one the increment touched (Confirmed with evidence · Under exploration · Rejected).
 - **Deferred edge cases** still open, by increment.
 - **Consolidated intent:** a proposed new version, when there are statements since the last gate.
@@ -66,6 +66,16 @@ This workflow runs **per feature**. The steps below name roles; as orchestrator 
 - **Anti-pattern candidates** of the increment (`protocols/anti-pattern-registry.md` §The learning loop).
 
 **11. Evolve.** Apply what the programmer decided: consolidate the intent on their confirmation (`templates/intent.md`); record the hypotheses' statuses and the next increment's entry in the plan (with its change log); the Test Designer, resumed or relayed as `SKILL.md` §4, *Reusing agents*, decides, updates the affected cases and designs the next increment's. A change of a decision or statement during an increment does not wait for this step, and a case whose source was superseded is never left active: `roles/test-designer.md` §Decisions that cases depend on. Then go to step 6, or to finalization when step 10 decided it.
+
+## Corrections that leave the request
+
+Every **correction** offered or built after a discovery or a finding, in an increment or at any later step, follows this section. A correction leaves the request when it changes code or behavior the request did not ask to change.
+
+- **Every option of a correction states** what it changes outside the request (files and behavior), or nothing, and its relation to the intent (`protocols/decisions.md` rule 9). That relation is stated for each option, not only for the problem. The decision's record keeps both.
+- **An option that only records or documents the problem is always shown.** It is the same option as stopping and as accepting a known limitation (`workflows/sdd.md` §Defects, discrepancies and discoveries). If it was rejected before, it is shown again with the reason it was rejected; a recommendation for it that was not taken is not repeated (`protocols/decisions.md` rule 8).
+- **A security or behavior claim that was not probed is labeled *Unknown* (not probed)** (`protocols/decisions.md` rule 4), in any option, including "no new risk". No recommendation rests on it: probe first. If it cannot be probed, say why; when the recommendation would depend on it, write *No recommendation*.
+- **Chain stop.** A correction is part of a chain when it is needed only because of an earlier correction or decision of this feature, other than its decisions on the approach and the increments: it would not be needed without it. Then the gate also offers that earlier decision again, with its options as they stand now, including the smallest option and stopping (no further correction, with what stays open recorded), and shows every change outside the request so far, taken from the decision records.
+- **With the gate off,** `protocols/gates.md` §When a gate is off applies to all of the above, and the report shows the chain. A decision the programmer made stays in force until the programmer changes it.
 
 ## Phase 4: Finalization
 

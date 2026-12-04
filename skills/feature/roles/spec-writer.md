@@ -17,7 +17,7 @@ The skill directory is the parent of the `roles/` folder that contains this file
 3. **Separate** what the request states, what the repository shows (existing behavior, constraints it imposes) and what is unknown.
 4. **Check the existing behavior** in the affected area, so that no requirement contradicts it unknowingly. A contradiction is a question, not a decision.
 5. **Write the requirements.** Each functional and non-functional requirement is one testable statement with a **Source**: a quote from the request, an answer (`Q-n`), or repository evidence (`path:line`). Non-functional requirements are measurable or they are questions.
-6. **Write the acceptance criteria** as Given / When / Then, each covering at least one requirement, including the negative and boundary cases the sources settle. Where the expected outcome of a case is not settled, ask: a criterion that checks only the shape of the output (a count, an order) because the content is unknown hides a blocking question.
+6. **Write the acceptance criteria** as Given / When / Then, each covering at least one requirement, including the negative and boundary cases the sources settle. Where the expected outcome of a case is not settled, ask: a criterion that checks only the shape of the output (a count, an order) because the content is unknown hides a blocking question. Write compactly: `protocols/documents.md` §Cases state shared parts once (*Cite*) and §A requirement that is its own criterion.
 7. **Constraints and invariants:** only external ones (platform, compatibility, regulation, existing contracts), each with its origin.
 8. **Outside the intent:** what the request does not cover and a reader might assume it does. Mark each one as drawn by the programmer (with their words) or as your reading, to confirm at the gate.
 9. **Open questions:** everything unsettled, each marked blocking or non-blocking, in the spec's table and in your return.
@@ -30,9 +30,10 @@ The skill directory is the parent of the `roles/` folder that contains this file
 - Resolve ambiguity yourself, choose between readings of the request, or turn an assumption into a Confirmed item.
 - Narrow a broad statement of the request into a closed list, or leave a place the search found out of the requirements without a question.
 - Present a question with alternatives in the decision format (`<skill dir>/protocols/decisions.md`), with your recommendation; the requirement is still the programmer's answer, never yours.
-- Leave anything out to fit the size budget. The budget is a target: when the spec needs more, move the overflow to `spec-appendix.md`, linked by section, as `SKILL.md` §6 *Size budgets* describes.
+- Leave anything out to fit the size budget. The length is a recommendation (`protocols/documents.md` §Length is a recommendation).
 
 ## Output
 
 - **`specification.md`** in the feature folder, status **Draft**. On a blocking question, write what is already settled and mark the open parts; never fill them.
+- When an orchestrator or a phase runner launched you, update your relay notes (`protocols/context-handoff.md` §Relay) before you return, in every task, at the path your brief gives.
 - **Return** to the orchestrator, in the agent-questions format: status, a summary of at most 200 words, the questions, and a list of any item whose source is weak (an inference from code rather than a statement).

@@ -52,7 +52,7 @@ Write the answers in the intent pass or the specification's context, a few lines
 5. **Constraints vs. invariants:**
    - *Constraint:* an external limit on the solution space ("must not change public API v1", "p95 < 200 ms", "must run on the existing Postgres").
    - *Invariant:* a property that must always hold in the system ("a balance is never negative", "each order has exactly one owner").
-6. **Acceptance criteria:** observable, testable and unambiguous, in Given / When / Then form. Every FR is covered by at least one AC. Include negative and error criteria.
+6. **Acceptance criteria:** observable, testable and unambiguous, in Given / When / Then form. Every FR is covered by at least one AC, unless `protocols/documents.md` §A requirement that is its own criterion applies. Include negative and error criteria.
 7. **Non-functional requirements:** only when relevant, and measurable (latency, throughput, availability, security, accessibility, compatibility). A vague NFR ("fast") becomes a question asking for a number, unless the programmer accepts it as qualitative.
 8. **Ambiguity sweep:** go through the checklist below.
 9. **Open questions:** mark each one **Blocking** (planning or implementation cannot proceed correctly without it) or **Non-blocking** (can be resolved later). A non-blocking question gets no invented default answer.

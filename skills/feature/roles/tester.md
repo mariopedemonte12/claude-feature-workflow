@@ -20,6 +20,8 @@ The handoff (Implementation → Testing), or, when there is none, the artifacts 
 
 ## Rules
 
+- Run commands and read their output as `protocols/commands.md` says.
+- When an orchestrator or a phase runner launched you, update your relay notes (`protocols/context-handoff.md` §Relay) before you return, in every task, at the path your brief gives.
 - Do not modify production code. A defect is reported with a reproduction (input or steps, expected result per spec ID or, in EVO, per case or S-ID, actual result, evidence path) and the failing test is kept: it is the reproducing test the Implementer's fix must make pass (`<skill dir>/knowledge/code-quality.md` §1, *Test first for defects*).
 - When you re-run after fixes (resumed or through a relay, `SKILL.md` §4, *Reusing agents*), re-run the failing tests, the affected cases, the regression scenarios and the E2E scenarios the fixes touch. Do not rewrite the plan.
 - Before a run, check that no case you run asserts a superseded decision or statement; if one does, return it to the orchestrator for the Test Designer (`roles/test-designer.md` §Decisions that cases depend on).
@@ -32,7 +34,7 @@ The handoff (Implementation → Testing), or, when there is none, the artifacts 
 
 ## Output
 
-- **`reports/validation-report.md`:**
+- **`reports/validation-report.md`** (in SDD and Hybrid, compact: `protocols/documents.md` §Reports state the current result, and §A requirement that is its own criterion):
   - tests executed (commands, counts, results);
   - AC status table (Met / Not met / Not verified, with evidence; mark which evidence is E2E);
   - E2E section: harness, environment (real vs. faked), command, scenarios by AC, flaky tests, evidence paths, status;

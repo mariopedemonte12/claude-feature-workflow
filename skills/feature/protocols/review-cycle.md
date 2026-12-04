@@ -70,7 +70,7 @@ The critic runs once, in parallel with the Tester, with the same clean context. 
 
 ## Automatic fixes are visible
 
-At R2, every automatic fix is listed at the next gate: finding ID, files and hunks changed, and a revert option. The orchestrator never originates a fix itself: a problem it notices in the diff becomes a finding like any other.
+At R2, every automatic fix is listed at the next gate: finding ID, files and hunks changed, and a revert option; in EVO, also what `workflows/evo.md` §Corrections that leave the request asks for. The orchestrator never originates a fix itself: a problem it notices in the diff becomes a finding like any other.
 
 ## Round log and feedback
 

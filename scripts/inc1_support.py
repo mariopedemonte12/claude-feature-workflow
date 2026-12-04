@@ -10,6 +10,7 @@ import rule_copies
 import test_rule_copies as base
 
 REPOSITORY = base.REPOSITORY
+FEATURE = REPOSITORY / "skills" / "feature"
 RULES_FILE = REPOSITORY / "scripts" / "rule_copies.json"
 BASE_COMMIT = "206cadc"
 CAP_SOURCE = base.CAP_SOURCE
@@ -41,6 +42,36 @@ def section(relative, title):
 
 def flat(text):
     return re.sub(r"\s+", " ", re.sub(r"[*`]", "", text))
+
+
+def source(relative, title):
+    return flat(section(relative, title))
+
+
+class Containing(unittest.TestCase):
+    def assert_all_in(self, text, phrases):
+        for phrase in phrases:
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, text)
+
+
+def feature_text(relative):
+    return flat((FEATURE / relative).read_text(encoding="utf-8"))
+
+
+class SectionRule(Containing):
+    SOURCE = None
+    TITLE = None
+
+    def assert_rule_says(self, *phrases):
+        self.assert_all_in(source(self.SOURCE, self.TITLE), phrases)
+
+
+class PointerPlaces(unittest.TestCase):
+    def assert_every_place_points(self, places, pointer):
+        for relative in places:
+            with self.subTest(file=relative):
+                self.assertIn(pointer, feature_text(relative))
 
 
 def rules():
@@ -102,3 +133,29 @@ class SkillsCopy(unittest.TestCase):
         self.put("docs/probe.md", "# Probe\n\n" + text + "\n")
         code, output, _ = self.check("docs/probe.md")
         return code == 1 and "docs/probe.md:" in output
+
+
+class ParaphraseChecks:
+    PARAPHRASES = {}
+    NAMED = {}
+    TARGET = "skills/feature/workflows/sdd.md"
+
+    def test_negative_each_fingerprint_has_a_paraphrase_it_finds(self):
+        recorded = rules()
+        for identifier, texts in self.PARAPHRASES.items():
+            patterns = recorded[identifier]["fingerprints"]
+            self.assertEqual(len(texts), len(patterns), identifier)
+            for pattern, text in zip(patterns, texts):
+                with self.subTest(rule=identifier, text=text):
+                    self.assertRegex(flat(text), re.compile(pattern, re.IGNORECASE))
+
+    def test_negative_each_paraphrase_appended_to_a_scratch_copy_is_reported(self):
+        cases = [(identifier, text) for identifier, texts in self.PARAPHRASES.items() for text in texts]
+        cases += list(self.NAMED.items())
+        for identifier, text in cases:
+            with self.subTest(rule=identifier, text=text):
+                line = self.append(self.TARGET, text)
+                code, output, _ = self.check("skills")
+                self.edit(self.TARGET, "\n\n" + text + "\n", "\n")
+                self.assertEqual(code, 1, output)
+                self.assertIn(f"{self.TARGET}:{line}: {identifier} ", output)

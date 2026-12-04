@@ -130,7 +130,7 @@ Always run the existing suites that touch the affected components, and the full 
 
 ## Functional testing checklist
 
-- Every AC has at least one test, positive and negative where meaningful.
+- Every AC has at least one test, positive and negative where meaningful (`protocols/documents.md` §A requirement that is its own criterion says what else counts as one).
 - Every documented error path is triggered and produces the specified behavior.
 - Integration points are exercised, either for real or with faithful test doubles; state which.
 - Security-sensitive behavior (authorization, input validation, data isolation) is tested when in scope.

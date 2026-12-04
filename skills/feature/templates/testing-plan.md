@@ -2,11 +2,20 @@
 
 Designed by the Test Designer before implementation, from the approved specification (spec vN), or in EVO from the intent record (consolidated intent vN, statements up to S-n) and `decisions/`, one increment at a time. In EVO these cases are the executable criteria of the feature. Implemented and run by the Tester. Cases the Tester adds during exploratory testing are marked *added* with their reason.
 
+Size: a target, never a cut (`SKILL.md` §6, *Size budgets are targets, never cuts*). SDD and Hybrid: `protocols/documents.md` §Length is a recommendation.
+
 ## Scope
 
 In scope: … Out of scope: …
 
 ## Environment and commands
+
+## Shared setups
+
+SDD and Hybrid: `protocols/documents.md` §Cases state shared parts once.
+
+| ID | Shared input or setup | Shared expected result (from the source) |
+| --- | --- | --- |
 
 ## Functional scenarios
 
@@ -22,7 +31,7 @@ Status (Applied · Not applicable · Blocked) and basis. Harness and version · 
 
 ## Traceability
 
-Every AC (in EVO: every part of the consolidated intent and every behavior-settling decision) with its case IDs; what has no case, and why. EVO: deferred edge cases, each with the D-ID that deferred it and the increment that will cover it.
+Every AC (in EVO: every part of the consolidated intent and every behavior-settling decision) with its case IDs; what has no case, and why (`protocols/documents.md` §A requirement that is its own criterion). EVO: deferred edge cases, each with the D-ID that deferred it and the increment that will cover it.
 
 ## Black-box technique applicability
 

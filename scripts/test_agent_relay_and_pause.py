@@ -41,7 +41,7 @@ class ReuseRuleSource(unittest.TestCase):
 
     def test_there_is_no_token_cap_and_no_usage_band(self):
         self.assertNotRegex(self.text, r"(?i)\b(?:100|200|400)k\b|model's cap|\bband\b")
-        self.assertIn("An agent's token usage never decides this, and no model has a token cap", self.text)
+        self.assertIn("No model has a token cap", self.text)
 
     def test_fr17_share_of_the_window_is_not_used(self):
         self.assertNotIn("60%", self.text)

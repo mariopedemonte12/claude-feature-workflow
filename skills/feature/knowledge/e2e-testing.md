@@ -37,7 +37,7 @@ Use what the project already has. Installing a harness, or downloading browsers 
 
 ## 3. Writing E2E tests
 
-- One scenario per acceptance criterion at least, through the user's path. Add the main negative paths: invalid input, unauthorized access, a failing dependency.
+- One scenario per acceptance criterion at least (`protocols/documents.md` §A requirement that is its own criterion says what else counts as one), through the user's path. Add the main negative paths: invalid input, unauthorized access, a failing dependency.
 - **Locators the user would recognize:** role and accessible name (`getByRole('button', { name: 'Export' })`), label, text, or an explicit `data-testid`. Never CSS structure or generated class names.
 - **No fixed sleeps.** Wait for a condition: Playwright's web-first assertions (`await expect(locator).toBeVisible()`) retry automatically. For simulations, advance the controllable clock.
 - Assert what the user observes: visible text, a URL, a downloaded file, an HTTP status and body, an exit code and output, a persisted record read back through the system.
