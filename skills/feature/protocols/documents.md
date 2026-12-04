@@ -6,7 +6,7 @@ For the specification, the testing plan, the implementation report and the valid
 
 ### Length is a recommendation
 
-For the specification, implementation plan, testing plan and reports of an SDD feature (final report included), Hybrid too, the lengths in `SKILL.md` §6 are recommendations.
+For the specification, implementation plan, testing plan and reports of an SDD feature (final report included), Hybrid too, the lengths (`SKILL.md` §6, *Size budgets are targets, never cuts*) are recommendations.
 
 - **Completeness and quality come first:** nothing is left out, shortened or made harder to understand to meet a length. Going over a length is not a defect or a finding.
 - **A longer document can stay whole.** Moving a part to a linked file is optional, when it helps the reader; link it from where it belongs. Say the document's size at the next gate.
