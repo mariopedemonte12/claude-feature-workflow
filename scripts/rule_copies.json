@@ -265,7 +265,7 @@
     },
     {
       "id": "RY-1",
-      "summary": "The relay: the outgoing agent is resumed for one turn to write relay notes (exploration only, no diffs, contents or logs) under the git common dir; the orchestrator writes them when it cannot; the new agent reads the notes and the full diff. Naming the relay notes or their folder (names) next to a pointer to protocols/context-handoff.md §Relay, in the same paragraph, cell or list item and within 60 characters, is not a copy.",
+      "summary": "The relay: when no notes exist, the outgoing agent is resumed for one turn to write relay notes (exploration only, no diffs, contents or logs) under the git common dir; the orchestrator writes them when it cannot; the new agent reads the notes and the full diff. Naming the relay notes or their folder (names) next to a pointer to protocols/context-handoff.md §Relay, in the same paragraph, cell or list item and within 60 characters, is not a copy.",
       "source": {
         "file": "skills/feature/protocols/context-handoff.md",
         "section": "Relay"
@@ -595,6 +595,157 @@
       "pointer": "delegation practice|SKILL\\.md ?§ ?4",
       "searches": [
         "grep -rniE 'in parallel|code-modifying|at the same time|at once' <paths>: read each hit that states a general rule of launching agents in parallel"
+      ]
+    },
+    {
+      "id": "LC-1",
+      "summary": "How a long command is run and waited for: background with log and time limit, the timer and its interval, the limit on checks, and how its result is judged.",
+      "source": {
+        "file": "skills/feature/protocols/commands.md",
+        "section": "Long commands"
+      },
+      "fingerprints": [
+        "\\b4 (?:to|-) ?4\\.5 minutes\\b",
+        "\\bsleep (?P<value>\\d{3})\\b",
+        "\\bafter (?P<value>\\d+|twelve) checks\\b",
+        "\\bno foreground sleep\\b",
+        "\\btake (?P<value>\\d+) minutes or more\\b",
+        "\\breported as (?:failed or not run|not run or failed), never\\b"
+      ],
+      "searches": [
+        "grep -rniE 'long[ -]?(running )?commands?|in the background|sleep|polling|time limit' <paths>: read each hit about waiting for a command"
+      ]
+    },
+    {
+      "id": "OL-1",
+      "summary": "How command output and files are read: full output to a log, a bounded summary, no rerun to see output, no reprint of a whole file already read.",
+      "source": {
+        "file": "skills/feature/protocols/commands.md",
+        "section": "Output and files"
+      },
+      "fingerprints": [
+        "\\bfull (?:output|logs?)\\b[^.;]{0,25}\\b(?:to|in|on) (?:a )?(?:log file|disk|file)\\b",
+        "\\b(?P<value>\\d+) lines is a first look\\b",
+        "\\b(?:do not|don't|never) (?:re-?)?run the command (?:again )?to see output\\b",
+        "\\breprint (?:a |the )?whole files?\\b",
+        "\\bredirect the output instead of piping\\b"
+      ],
+      "searches": [
+        "grep -rniE 'log file|full (output|logs?)|reprint|re-?read|truncat|tail' <paths>: read each hit about reading output or files"
+      ]
+    },
+    {
+      "id": "CC-1",
+      "summary": "When a cold cache relays an agent: the idle time, the usage threshold, which tasks it covers, and the estimate behind the threshold.",
+      "source": {
+        "file": "skills/feature/SKILL.md",
+        "section": "4. Roles, agent types and models"
+      },
+      "fingerprints": [
+        "\\bidle (?:for )?(?:more than|over) (?P<value>\\d+|five) minutes\\b",
+        "\\bcache is cold with a large context\\b",
+        "\\b(?P<value>\\d+) ?k when (?:its|the) cache is cold\\b",
+        "\\b(?P<value>\\d+) ?k of a cold cache\\b",
+        "\\bbreak-even\\b[^.;]{0,60}\\b(?P<value>\\d+) ?k\\b"
+      ],
+      "searches": [
+        "grep -rniE 'cold|cache|idle|break-even' <paths>: read each hit about when an idle agent is replaced"
+      ]
+    },
+    {
+      "id": "NT-1",
+      "summary": "When relay notes are written: by long-lived agents at the end of each task, so a relay does not resume the outgoing agent; what older notes are worth; who writes none.",
+      "source": {
+        "file": "skills/feature/protocols/context-handoff.md",
+        "section": "Relay"
+      },
+      "fingerprints": [
+        "\\bnotes at the end of (?:each|every) task\\b",
+        "\\bnever resumes the (?:outgoing|old) agent\\b",
+        "\\bhold up to the head and date\\b",
+        "\\ban executor, a role session\\) writes (?:none|no notes)\\b"
+      ],
+      "searches": [
+        "grep -rniE 'relay notes|end of (each|every) task|outgoing agent' <paths>: read each hit about when notes are written"
+      ]
+    },
+    {
+      "id": "OC-1",
+      "summary": "What an EVO correction shows: what each option changes outside the request, the record-or-document-only option, no recommendation on an unprobed claim, and the chain stop that offers an earlier decision again.",
+      "source": {
+        "file": "skills/feature/workflows/evo.md",
+        "section": "Corrections that leave the request"
+      },
+      "fingerprints": [
+        "\\bchanges? outside the request\\b",
+        "\\boption that only (?:records or )?documents\\b",
+        "\\bno recommendation (?:may )?rests? on (?:it\\b|an? (?:unprobed|unverified|unknown) claim)",
+        "\\bneeded only because of an earlier (?:correction|decision)\\b",
+        "\\boffers? (?:that|the) earlier decision again\\b"
+      ],
+      "searches": [
+        "grep -rniE 'outside the request|chain|unverified|not probed|document[- ]only|earlier (correction|decision)' <paths>: read each hit about what a correction shows or when an earlier decision is offered again"
+      ]
+    },
+    {
+      "id": "CD-1",
+      "summary": "Compact SDD reports: current result in place, superseded results one line, detail saved before removal, passing output not pasted.",
+      "source": {
+        "file": "skills/feature/protocols/documents.md",
+        "section": "Reports state the current result"
+      },
+      "fingerprints": [
+        "\\bsuperseded result (?:becomes|is cut to|shrinks to) one line\\b",
+        "\\bpassing output is (?:not|never) pasted\\b",
+        "\\bcommand, (?:the )?exit status, (?:the )?counts\\b"
+      ],
+      "searches": [
+        "grep -rniE 'superseded result|passing output|verbatim' <paths>: read each hit about what an implementation or validation report keeps or pastes"
+      ]
+    },
+    {
+      "id": "CD-2",
+      "summary": "Compact cases: shared setups written once and never overridden; a cited ID never replaces a concrete value.",
+      "source": {
+        "file": "skills/feature/protocols/documents.md",
+        "section": "Cases state shared parts once"
+      },
+      "fingerprints": [
+        "\\bcase never overrides (?:a|the) shared part\\b",
+        "\\bID never replaces a concrete (?:input|value|expected)"
+      ],
+      "searches": [
+        "grep -rniE 'shared (setup|part)|repeating|cites? an ID' <paths>: read each hit about how a case or a spec cell is written"
+      ]
+    },
+    {
+      "id": "CD-3",
+      "summary": "A requirement testable as written replaces a criterion that only restates it, and counts as one everywhere.",
+      "source": {
+        "file": "skills/feature/protocols/documents.md",
+        "section": "A requirement that is its own criterion"
+      },
+      "fingerprints": [
+        "\\badds no condition, input(?:,| or) scenario\\b",
+        "\\b(?:marked requirement|requirement testable as written) counts\\b"
+      ],
+      "searches": [
+        "grep -rniE 'testable as written|every (FR|AC|acceptance criterion)|per acceptance criterion' <paths>: each place that counts criteria must point to the source"
+      ]
+    },
+    {
+      "id": "CD-4",
+      "summary": "SDD document lengths are recommendations: completeness and quality come first, and going over is not a finding.",
+      "source": {
+        "file": "skills/feature/protocols/documents.md",
+        "section": "Length is a recommendation"
+      },
+      "fingerprints": [
+        "\\bgoing over a length is not a (?:defect or a )?finding\\b",
+        "\\bnothing is left out, shortened(?: or|, | or cut)"
+      ],
+      "searches": [
+        "grep -rniE 'size budget|never a cut|going over|overflow|to meet a length' <paths>: read each hit about the length of an SDD document"
       ]
     }
   ]

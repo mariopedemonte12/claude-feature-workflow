@@ -65,7 +65,7 @@ Every feature already lives in its own built-in worktree (`SKILL.md` §2.3), so 
 
 - Launch every agent of a phase in one message, across features.
 - Write the artifacts of several features in one command when their content is ready.
-- Never wait with `sleep`: background agents notify when they finish.
+- Never wait for an agent with `sleep`: background agents notify when they finish.
 - Verify an agent's claims with one batched check (for example, one command that runs every feature's tests), not one call per claim.
 - Keep subagent returns within their word limits; do not re-read what a report already states unless you are verifying it.
 

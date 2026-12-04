@@ -79,7 +79,7 @@ Execute only what the programmer chooses. Committing the feature's work on its b
 
 - [ ] Spec approved; plan approved (by the programmer, or by the agent at a gate that was off, recorded as *Decided by agent*).
 - [ ] Implementation matches the approved scope; deviations recorded and approved.
-- [ ] Relevant tests executed; every acceptance criterion evaluated with evidence.
+- [ ] Relevant tests executed; every acceptance criterion evaluated with evidence (`protocols/documents.md` §A requirement that is its own criterion says what else counts as one).
 - [ ] End-to-end testing has a status; every user-facing acceptance criterion has E2E evidence or a stated reason.
 - [ ] Every black-box technique has a status with a justification.
 - [ ] Quality gate passes on the feature's changes, or each remaining violation is reported with a decision reference.

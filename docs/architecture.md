@@ -32,7 +32,7 @@ flowchart TB
 
     subgraph Skill["Skill library: skills/feature/, read on demand"]
         W["workflows/<br/>direct · sdd · evo"]
-        PR["protocols/<br/>decisions · agent-questions · context-handoff<br/>executor · skills · review-cycle · anti-pattern-registry<br/>multi-feature · hierarchy · orchestrator-memory"]
+        PR["protocols/<br/>decisions · agent-questions · context-handoff<br/>executor · skills · review-cycle · anti-pattern-registry<br/>multi-feature · hierarchy · orchestrator-memory · commands"]
         R["roles/<br/>repository-analyst · spec-writer · planner<br/>implementer · tester · reviewer · verifier"]
         K["knowledge/ (guides)<br/>edge-cases · specification-guide · code-quality · design-patterns<br/>testing-techniques · e2e-testing · anti-patterns/*"]
         T["templates/<br/>specification · implementation-plan · testing-plan<br/>intent · decision-record · handoff · state · final-report · feature-card"]
@@ -182,7 +182,7 @@ flowchart TB
 **Definition of done** (checked before acceptance):
 - Spec and plan are approved.
 - The scope matches, and any deviation is approved.
-- Every acceptance criterion has evidence.
+- Every acceptance criterion has evidence ([`protocols/documents.md`](../skills/feature/protocols/documents.md) §A requirement that is its own criterion).
 - E2E and every black-box technique have a status.
 - The quality gate passes, or each remaining violation has a decision.
 - Anti-pattern candidates were presented.
@@ -211,6 +211,7 @@ flowchart TB
 - **Leaner by design:** one gate per increment, the Planner only at the start and when the approach is in question, mutation testing once at the end, a handoff only as `protocols/context-handoff.md` §Who writes it says (relay notes: §Relay; resume state in `state.md`), and a short final report that links the intent, the cases and the decisions.
 - **Hypotheses** are the team's, kept in the plan's *Increments* with their status (Hypothesis, Under exploration, Confirmed, Rejected) and evidence. The programmer's words stay in the intent record.
 - **Deferred edge cases** need a programmer decision naming the increment that will cover them; they never accumulate silently.
+- **Corrections** that leave your request have their own rules: [`workflows/evo.md`](../skills/feature/workflows/evo.md) §Corrections that leave the request.
 - **Prototypes** live outside production paths. They are discarded unless the programmer promotes them.
 - **Hybrid:** SDD for the feature as a whole, with a specification; Phases 2–4 apply only to the uncertain area, marked *Under exploration*, until it can be specified.
 
@@ -420,7 +421,7 @@ Each role's agent type, standard model, deviations and floors: `SKILL.md` §4.
 - **Location:** run without `isolation`. Confirm the feature branch first, and work through absolute paths (`cd <worktree> && …`). Never call `EnterWorktree`.
 - **No delegation:** feature roles never spawn further agents.
 - **Headless:** every subagent runs in the background. The programmer sees one line when an agent starts or finishes, and the full content only at gates.
-- **Reuse:** when work returns to a role that already ran for the feature, the same agent is resumed with `SendMessage`, or a new agent of the same role takes over through a relay, as `SKILL.md` §4, *Reusing agents*, decides. In a relay the outgoing agent writes notes on what it explored, and the new one reads them plus the whole diff. Each agent's ID, model and last token count are recorded in `state.md`. Critics and verifiers are never resumed. The relay is in `protocols/context-handoff.md` §Relay.
+- **Reuse:** when work returns to a role that already ran for the feature, the same agent is resumed with `SendMessage`, or a new agent of the same role takes over through a relay, as `SKILL.md` §4, *Reusing agents*, decides. In a relay the new agent starts from its predecessor's notes and the branch (`protocols/context-handoff.md` §Relay). Each agent's ID, model and last token count are recorded in `state.md`. Critics and verifiers are never resumed. The relay is in `protocols/context-handoff.md` §Relay.
 - **Pause and stop:** the programmer can pause a feature or stop all its work at once, and `state.md` records what must be relaunched (`SKILL.md` §7).
 - **Catch-ups in `auto`:** the programmer gets one at each phase or increment transition without asking (`SKILL.md` §5).
 - **Orchestrator cost:** the orchestrator session compacts at the threshold the programmer sets and is recommended to run on sonnet (README §Cost settings).
@@ -455,6 +456,8 @@ Each role's agent type, standard model, deviations and floors: `SKILL.md` §4.
 <git-common-dir>/feature-workflow/relay/<slug>/  relay notes, one per role, never committed (protocols/context-handoff.md §Relay)
 <git-common-dir>/feature-workflow/claims/        one JSON per feature: who orchestrates it
 ```
+
+**SDD documents are written compactly:** [`protocols/documents.md`](../skills/feature/protocols/documents.md).
 
 **Handoffs** transfer knowledge, not conversation (`protocols/context-handoff.md`):
 - **When:** `protocols/context-handoff.md` §Who writes it says when a handoff is written; a new agent of a role that already ran gets relay notes (§Relay). Resume state lives in `state.md` (the card's *State* in EVO as executor and in DIRECT with a card).

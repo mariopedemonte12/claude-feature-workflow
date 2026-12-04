@@ -59,7 +59,7 @@ Before reporting, review your own diff against the critic's checklist (`<skill d
 
 **In DIRECT** (the brief says so), follow `workflows/direct.md` steps 1–6 instead, including its tests (`SKILL.md` §4, *Who writes tests*), from the edge-case checklist, and return the report of step 6 instead of separate reports and handoff.
 
-**Write `reports/implementation-report.md`:**
+**Write `reports/implementation-report.md`** (in SDD and Hybrid, compact: `protocols/documents.md` §Reports state the current result):
 - Changes made, by FR/AC ID (in EVO, by case ID).
 - Files modified.
 - The behavior actually implemented.
@@ -68,12 +68,14 @@ Before reporting, review your own diff against the critic's checklist (`<skill d
 - Known limitations.
 - Design patterns used, each with the present problem that justifies it (one line).
 - `shortcut:` markers and tool directives added, each with its location.
-- Quality gate output (final run, verbatim) and the project lint results.
+- Quality gate output (final run) and the project lint results: in SDD and Hybrid, `protocols/documents.md` §Reports state the current result; otherwise, the output verbatim.
 - Anti-pattern candidates, if you noticed unregistered ones: write them in `reports/anti-pattern-candidates.md` (format in the registry protocol) and reference the file.
 - For defect fixes: the reproducing test, with its failing run before the fix and its passing run after.
 - Pre-existing dead code noticed, mentioned and not removed.
 - Test commands run, with real results (counts, failures). Never report tests you did not run.
 
 **Write `handoff.md`** (Implementation → Testing) only when the brief asks for it (`protocols/context-handoff.md` §Who writes it); otherwise put the same content, with the base commit, how to start the system for end-to-end tests and the testing focus, in `reports/implementation-report.md`. Follow `<skill dir>/protocols/context-handoff.md` and `<skill dir>/templates/handoff.md`. Include the base commit for the diff, the higher-risk areas, how to start the application for end-to-end tests, and a suggested testing focus.
+
+Run commands and read their output as `protocols/commands.md` says. When an orchestrator or a phase runner launched you, update your relay notes (`protocols/context-handoff.md` §Relay) before you return, in every task, at the path your brief gives.
 
 Return a summary of at most 250 words to the orchestrator. End it with one line on what you did not check.

@@ -42,6 +42,8 @@ Commands, counts, results.
 
 ## Acceptance criteria
 
+<!-- protocols/documents.md §A requirement that is its own criterion. -->
+
 | AC | Status (Met · Not met · Not verified) | Evidence |
 | --- | --- | --- |
 
