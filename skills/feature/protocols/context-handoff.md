@@ -50,7 +50,7 @@ Implemented functionality by FR/AC · verification run after committing on a cle
 Tests executed, with results and evidence · failures · uncovered scenarios · discrepancies between the intent or cases and the implementation · newly discovered behavior (as hypotheses or discoveries) · deferred edge cases still open · invalidated assumptions · risks · possible intent, case or plan changes, phrased as options with your recommendation, labeled (`protocols/decisions.md`).
 
 **Testing → Finalization**
-Validation results · status of each acceptance criterion · end-to-end status and evidence · black-box technique statuses · mutation testing results · known defects · remaining risks · limitations.
+Validation results · status of each acceptance criterion (`protocols/documents.md` §A requirement that is its own criterion) · end-to-end status and evidence · black-box technique statuses · mutation testing results · known defects · remaining risks · limitations.
 
 ## Incoming agent
 
@@ -65,14 +65,17 @@ Validation results · status of each acceptance criterion · end-to-end status a
 
 A relay replaces an agent by a new agent of the **same role**, when `SKILL.md` §4, *Reusing agents*, says to replace it instead of resuming it. **Relation to the handoff:** `handoff.md` starts the first agent of a role at a phase transition; relay notes start a new agent of a role that already ran for this feature. One delegation uses one of them, never both: a role that already ran gets relay notes even at a phase transition.
 
-**Who writes the notes.** Before the replacement, the orchestrator resumes the **outgoing** agent for one turn, whatever its usage, with only this task: `Write the relay notes to <path>, as protocols/context-handoff.md §Relay says, and stop.` A read-only role (Repository Analyst, Planner) returns the notes instead, and the orchestrator writes them. If the outgoing agent cannot be resumed (a new session, the agent no longer exists, an error), the orchestrator, or the phase runner that drives the phase, writes the notes from the agent's last reports and says so in the notes' first line.
+**Who writes the notes, and when.** A long-lived agent (Implementer, Tester, Test Designer, Specification Writer) launched by an orchestrator or a phase runner writes its notes at the end of each task, before it returns, over the earlier ones. It keeps them short. A relay therefore never resumes the outgoing agent when its notes exist. A session the programmer runs (an executor, a `role` session) writes none.
 
-**Where.** `$(git rev-parse --git-common-dir)/feature-workflow/relay/<slug>/<role>.md`: local, shared by the worktrees of the repository, never committed, and available in DIRECT, which has no feature folder. Each relay of that role overwrites it; two agents of one role in the same phase (specialists) use `<role>-<specialist>.md`. Worktree cleanup deletes `relay/<slug>/` (`SKILL.md` §7).
+- **Notes older than the work** (the agent was cut off or stopped during a task, `SKILL.md` §7): they hold up to the HEAD and date of their first line. The new agent reads what came after them (below) and treats what the interrupted task left as unverified.
+- **No notes** (another role, or no task of this role has finished): before the replacement, the orchestrator resumes the **outgoing** agent for one turn, whatever its usage, with only this task: `Write the relay notes to <path>, as protocols/context-handoff.md §Relay says, and stop.` A read-only role (Repository Analyst, Planner) returns the notes instead, and the orchestrator writes them. If the outgoing agent cannot be resumed (a new session, the agent no longer exists, an error), the orchestrator, or the phase runner that drives the phase, writes the notes from the agent's last reports and says so in the notes' first line.
+
+**Where.** `$(git rev-parse --git-common-dir)/feature-workflow/relay/<slug>/<role>.md`: local, shared by the worktrees of the repository, never committed, and available in DIRECT, which has no feature folder. Each new version overwrites it; two agents of one role in the same phase (specialists) use `<role>-<specialist>.md`. Worktree cleanup deletes `relay/<slug>/` (`SKILL.md` §7).
 
 **What the notes hold:** the exploration the new agent would otherwise repeat, and nothing else. No diffs, no file contents, no logs: those are on disk.
 
 ```markdown
-# Relay: <role> · <slug> · HEAD <short sha> · base <commit> · <date> · written by <the outgoing agent | the orchestrator, from the last reports>
+# Relay: <role> · <slug> · HEAD <short sha> · base <commit> · <date and time with offset, as `date -Iseconds` prints it> · written by <the outgoing agent | the orchestrator, from the last reports>
 
 ## Map
 - <rule, copy or component>: <path:line, …> · proof: `<grep or command that finds every place>`
@@ -87,7 +90,7 @@ A relay replaces an agent by a new agent of the **same role**, when `SKILL.md` �
 - <path>, …
 ```
 
-**The incoming agent** reads the notes **and** the full diff and log of the work so far (`git -C <worktree> diff <base>..HEAD`, `git -C <worktree> log <base>..HEAD`), because the notes hold only what the outgoing agent chose to write. Its brief names both on line 2 (`SKILL.md` §4, *Briefing a subagent*), plus the earlier agent's last report. It checks freshness against the notes' HEAD (§Freshness) and treats a claim in the notes that the diff or a grep contradicts as stale.
+**The incoming agent** reads the notes **and** the full diff and log of the work so far (`git -C <worktree> diff <base>..HEAD`, `git -C <worktree> log <base>..HEAD`), because the notes hold only what the outgoing agent chose to write. It reads the uncommitted changes too (`git -C <worktree> status --porcelain`, `git -C <worktree> diff HEAD`, and the untracked files that status lists). Its brief names both on line 2 (`SKILL.md` §4, *Briefing a subagent*), plus the earlier agent's last report. It checks freshness against the notes' HEAD (§Freshness) and treats a claim in the notes that the diff or a grep contradicts as stale.
 
 ## Freshness
 

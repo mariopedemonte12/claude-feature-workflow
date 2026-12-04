@@ -47,6 +47,8 @@ For each broad statement in the request: the searches run (`knowledge/edge-cases
 
 ## Acceptance criteria
 
+SDD and Hybrid: see `protocols/documents.md` §A requirement that is its own criterion.
+
 | ID | Given / When / Then | Covers |
 | --- | --- | --- |
 | AC-1 | Given … when … then … | FR-1 |

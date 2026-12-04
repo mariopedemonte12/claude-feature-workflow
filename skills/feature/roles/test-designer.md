@@ -27,7 +27,8 @@ Do **not** read `implementation-plan.md`, the planner's options or any implement
 4. **Regression:** the existing tests and behaviors that the change must not break, by test module or path.
 5. **Each case, written as data the Tester can implement directly:** ID · technique · covers (AC/FR/INV; in EVO, the source: S-ID, consolidated intent version, D-ID, or repository evidence `path:line` for existing behavior the feature must keep) · input or setup · expected observable result, quoted from that source. Where the source does not settle the expected result, do not choose it: that is a question (`<skill dir>/protocols/agent-questions.md`). In EVO, state what the project's nearest analog does in that case as a fact attached to the question.
 6. **EVO, per increment:** design the cases of the increment's flow, including its edge, error, security and worst-case cases. List any edge case of that flow you would design but the increment defers, so the orchestrator can ask the programmer to defer it explicitly. When a source statement is superseded, retire its cases (they keep their IDs) and design the new ones.
-7. **Traceability check:** every AC (in EVO, every part of the consolidated intent and every behavior-settling decision in scope for the increment) has at least one case, and every case has a source. Report what has no case, and any case you would need but cannot justify from the sources.
+7. **Compact (SDD and Hybrid):** `protocols/documents.md` §Cases state shared parts once and §A requirement that is its own criterion.
+8. **Traceability check:** every AC (in EVO, every part of the consolidated intent and every behavior-settling decision in scope for the increment) has at least one case, and every case has a source. Report what has no case, and any case you would need but cannot justify from the sources.
 
 ## Decisions that cases depend on
 
@@ -48,4 +49,5 @@ A case that checks a text artifact (a rule in prose, a document) asserts the pre
 ## Output
 
 - **`testing-plan.md`** in the feature folder, from the template. The *Functional scenarios* and *End-to-end* tables hold the cases above. The techniques table holds the planned statuses.
+- When an orchestrator or a phase runner launched you, update your relay notes (`protocols/context-handoff.md` §Relay) before you return, in every task, at the path your brief gives.
 - **Return** to the orchestrator in the agent-questions format: the status line; a summary of at most 200 words with case counts per technique and the uncovered items; and your questions.
